@@ -202,7 +202,7 @@ Apply the `msi_undo_*.reg` files first if you want the old interrupt modes back 
 - [GameDVR & FSO Disabler](https://github.com/vadyaravadim/gamedvr-fso-disabler) — disable Game DVR / Xbox Game Bar capture and Fullscreen Optimizations on Windows 10/11
 - [Remove Hidden Devices](https://github.com/vadyaravadim/remove-hidden-devices) — remove ghost / hidden devices left behind by unplugged USB sticks, headsets & dongles cluttering Device Manager
 
-Also from the author: [RigPolice Probe](https://github.com/vadyaravadim/rigpolice-probe) (beta) reads your BIOS settings and sensors from Windows and compares two snapshots. It is checked on one MSI board so far, so reports from other boards help.
+Also from the author: [RigPolice Probe](https://github.com/vadyaravadim/rigpolice-probe) reads your BIOS settings and sensors from Windows and compares two snapshots. It is checked on one MSI board so far, so reports from other boards help.
 
 Same idea across the series: one transparent PowerShell script, no binaries, you see exactly what changes.
 
