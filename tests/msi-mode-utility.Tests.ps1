@@ -147,7 +147,7 @@ Describe 'PSScriptInfo metadata for the PowerShell Gallery' {
         $tags | Should -Contain 'PSEdition_Core'
     }
 
-    It 'PSScriptInfo release notes are the CHANGELOG of .PROJECTURI' {
-        & $infoValue 'RELEASENOTES' | Should -BeExactly ((& $infoValue 'PROJECTURI') + '/blob/main/CHANGELOG.md')
+    It 'PSScriptInfo release notes are the releases page of .PROJECTURI' {
+        & $infoValue 'RELEASENOTES' | Should -BeExactly ((& $infoValue 'PROJECTURI') + '/releases')
     }
 }

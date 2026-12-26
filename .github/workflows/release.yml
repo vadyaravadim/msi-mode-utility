@@ -1,6 +1,10 @@
 name: release
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        required: true
+        type: string
 permissions: {}
 concurrency: release
 jobs:
@@ -9,6 +13,8 @@ jobs:
       contents: write        # create the release and upload assets
       id-token: write        # OIDC token for Sigstore signing (provenance)
       attestations: write    # persist the attestation
-    uses: vadyaravadim/latency-toolbox-ci/.github/workflows/pipeline.yml@83ceb1e54c9b361b82db207bc5d43516a58b741b # v1.1.0
+    uses: vadyaravadim/latency-toolbox-ci/.github/workflows/pipeline.yml@b0ac9a90cf31094d88d28442832831a10985ee70 # v1.2.0
+    with:
+      version: ${{ inputs.version }}
     secrets:
       NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

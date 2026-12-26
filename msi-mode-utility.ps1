@@ -24,7 +24,7 @@
 
 .EXTERNALSCRIPTDEPENDENCIES
 
-.RELEASENOTES https://github.com/vadyaravadim/msi-mode-utility/blob/main/CHANGELOG.md
+.RELEASENOTES https://github.com/vadyaravadim/msi-mode-utility/releases
 
 .PRIVATEDATA
 
