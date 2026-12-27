@@ -52,12 +52,13 @@ from `MSISupported`.
 The gates and the release job live in `.github/workflows/pipeline.yml` of `vadyaravadim/latency-toolbox-ci`,
 not here: `ci.yml` runs it on every push and pull request, `release.yml` from a dispatch. Change a gate there.
 
-**`main` moves only to a commit whose `ci` passed on a branch.** Its ruleset requires `ci / psanalyzer`,
-`ci / ascii`, `ci / pester (5.1)` and `ci / pester (runner)` from GitHub Actions, so a commit made on `main`
-is rejected. Push the branch, wait for `ci`, then merge it into `main` (`--no-ff` works while the branch is
-up to date with `main`) and push; push a commit made on `main` to a branch first (`git push origin
-main:<branch>`). A pin bump that renames one of these checks needs the new name in the ruleset before it is
-pushed to `main`. The preview leg is not required: it only warns. Neither is `sync`: it stays red until the
+**`main` moves only to a commit whose `ci` passed on a branch, and only through a merged pull request.**
+Its ruleset requires `ci / psanalyzer`, `ci / ascii`, `ci / pester (5.1)` and `ci / pester (runner)` from
+GitHub Actions plus the `pull_request` rule, so a commit made on `main` is rejected, and so is any direct
+push, a local merge included. Push the branch, open a pull request, wait for `ci`, then merge the pull
+request on GitHub (`gh pr merge`); the branch must be up to date with `main` (strict checks). A commit made
+on `main` locally goes to a branch first (`git push origin main:<branch>`), then through a pull request. A
+pin bump that renames one of these checks needs the new name in the ruleset before the pull request merges. The preview leg is not required: it only warns. Neither is `sync`: it stays red until the
 second repo of a shared bench change lands, so requiring it would block that change.
 
 - **The ASCII gate - every tracked `.ps1` must be pure ASCII with no BOM.** Both halves are load-bearing: a
