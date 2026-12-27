@@ -1,10 +1,11 @@
 name: ci
 on:
   push:
+    branches: [main]
   pull_request:
 permissions: {}
 jobs:
   ci:
     permissions:
       contents: read
-    uses: vadyaravadim/latency-toolbox-ci/.github/workflows/pipeline.yml@b0ac9a90cf31094d88d28442832831a10985ee70 # v1.2.0
+    uses: vadyaravadim/latency-toolbox-ci/.github/workflows/pipeline.yml@eb57c37d2e087f14c2b93b22a8c4d204c701d1e8 # v1.3.0
