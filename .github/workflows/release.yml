@@ -10,6 +10,6 @@ jobs:
       contents: write        # create the release and upload assets
       id-token: write        # OIDC token for Sigstore signing (provenance)
       attestations: write    # persist the attestation
-    uses: vadyaravadim/latency-toolbox-ci/.github/workflows/pipeline.yml@8c077d796d8571888dd25fbf7207e7137d9aa9af # v1.4.0
+    uses: vadyaravadim/latency-toolbox-ci/.github/workflows/pipeline.yml@b744f368b8ef85cb85eea0a2aa866b0c5d1a2897 # v1.5.0
     secrets:
       NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}

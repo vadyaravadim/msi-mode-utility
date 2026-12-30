@@ -86,13 +86,16 @@ bench change lands, so requiring it would block that change.
   preview, or drop the leg if there is none. A repo with no test file passes the gate with a notice.
   `tests/msi-mode-utility.Tests.ps1` runs its whole-script tests on a copy in `TestDrive` with every device,
   registry and grid command mocked, only when elevated, after proving the mocks reach a script started with `&`.
-- **The `live` leg only warns.** On every pull request and push to `main` the pipeline also runs this script with
-  `-Status` under Windows PowerShell 5.1 on the real `windows-2022`, `windows-2025` and `windows-11-arm` images, with no
-  mock, and fails on a non-zero exit code or an `ERROR:` line. A probe on 2026-12-30 (run `52779313917`) found one, three
-  and two PCI devices with an `Interrupt Management` key on them, all already in MSI mode: the leg proves the scan and the
-  table against the real `Get-PnpDevice`, `Win32_PNPAllocatedResource` and registry, never a line-IRQ row, the storage
-  prompt, a registry write, the undo file or the mode after a reboot. It changes nothing. It is `continue-on-error`, in no
-  ruleset and not in the release's `needs:`.
+- **The `live` leg only warns, and `.github/live.ps1` is what it runs here.** On every pull request and push to `main` the
+  pipeline runs that file on the real `windows-2022`, `windows-2025` and `windows-11-arm` images, under Windows PowerShell 5.1
+  and the runner's `pwsh`, with the script run by the same PowerShell. The file compares the `-Status` and `-Status -ShowAll`
+  tables with what `Get-PnpDevice`, `Win32_PNPAllocatedResource` and the registry say on that machine: every PCI device with an
+  `Interrupt Management` key has one row in the `-ShowAll` table, the `-Status` rows and the hidden count add up to it, and each row whose
+  name belongs to one device has `MSI` and `Mode` cells that agree with the registry and with the IRQs Windows assigned. It also checks that both runs exit 0 without
+  an `ERROR:` line and leave no `MSISupported` change, no undo file and nothing in the folder the pipeline hands over. It never
+  proves a registry write, the storage prompt, the undo file's content or the mode after a reboot, and it does not require a
+  device to be present: the same image listed the network adapter in one run on 2026-12-30 (run `52779313917`) and found no
+  matching device in another (`52786997492`). It is `continue-on-error`, in no ruleset and not in the release's `needs:`.
 
 ## Release - the tag is the version
 
