@@ -86,6 +86,13 @@ bench change lands, so requiring it would block that change.
   preview, or drop the leg if there is none. A repo with no test file passes the gate with a notice.
   `tests/msi-mode-utility.Tests.ps1` runs its whole-script tests on a copy in `TestDrive` with every device,
   registry and grid command mocked, only when elevated, after proving the mocks reach a script started with `&`.
+- **The `live` leg only warns.** On every pull request and push to `main` the pipeline also runs this script with
+  `-Status` under Windows PowerShell 5.1 on the real `windows-2022`, `windows-2025` and `windows-11-arm` images, with no
+  mock, and fails on a non-zero exit code or an `ERROR:` line. A probe on 2026-12-30 (run `52779313917`) found one, three
+  and two PCI devices with an `Interrupt Management` key on them, all already in MSI mode: the leg proves the scan and the
+  table against the real `Get-PnpDevice`, `Win32_PNPAllocatedResource` and registry, never a line-IRQ row, the storage
+  prompt, a registry write, the undo file or the mode after a reboot. It changes nothing. It is `continue-on-error`, in no
+  ruleset and not in the release's `needs:`.
 
 ## Release - the tag is the version
 
