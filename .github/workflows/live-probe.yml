@@ -1,0 +1,62 @@
+name: live-probe
+# Temporary probe, never merged: what the hosted Windows images offer to
+# msi-mode-utility.ps1 -Status. Reads only, changes nothing.
+on:
+  push:
+    branches: [probe/live-status]
+permissions:
+  contents: read
+jobs:
+  probe:
+    name: probe (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: What this image has
+        shell: powershell
+        run: |
+          $nt = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+          "$($nt.ProductName) $($nt.DisplayVersion), build $($nt.CurrentBuild).$($nt.UBR), $env:PROCESSOR_ARCHITECTURE"
+          "Elevated: $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
+          "Out-GridView: $([bool](Get-Command Out-GridView -ErrorAction SilentlyContinue))"
+          "ServerLevels key: $(Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Server\ServerLevels')"
+          $present = @(Get-PnpDevice -PresentOnly)
+          "Present devices: $($present.Count)"
+          $withKey = foreach ($d in $present) {
+              if (Test-Path "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Enum\$($d.InstanceId)\Device Parameters\Interrupt Management") { $d }
+          }
+          "Devices with an Interrupt Management key: $(@($withKey).Count)"
+          $withKey | Group-Object { $_.InstanceId.Split('\')[0] } | ForEach-Object { "  $($_.Name): $($_.Count)" }
+          $withKey | Select-Object InstanceId, FriendlyName, Class, Service | Format-Table -AutoSize -Wrap | Out-String -Width 200
+          $msi = foreach ($d in $withKey) {
+              $v = (Get-ItemProperty -Path "Registry::HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Enum\$($d.InstanceId)\Device Parameters\Interrupt Management\MessageSignaledInterruptProperties" -Name 'MSISupported' -ErrorAction SilentlyContinue).MSISupported
+              if ($null -ne $v) { "$($d.InstanceId) MSISupported=$v" }
+          }
+          "MSISupported values: $(@($msi).Count)"
+          $msi
+          $irqs = foreach ($r in Get-CimInstance Win32_PNPAllocatedResource) {
+              if ($r.Antecedent.CimClass.CimClassName -eq 'Win32_IRQResource') {
+                  $n = [int64]$r.Antecedent.IRQNumber
+                  if ($n -gt 2147483647) { $n -= 4294967296 }
+                  [pscustomobject]@{ Device = $r.Dependent.DeviceID; IRQ = $n }
+              }
+          }
+          "IRQ allocations: $(@($irqs).Count), message-signaled: $(@($irqs | Where-Object { $_.IRQ -lt 0 }).Count), line: $(@($irqs | Where-Object { $_.IRQ -ge 0 }).Count)"
+      - name: -Status under Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          foreach ($switches in @(@(), @('-ShowAll'))) {
+              "===== msi-mode-utility.ps1 -Status $($switches -join ' ')"
+              $out = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\msi-mode-utility.ps1 -Status @switches 2>&1 | ForEach-Object { "$_" }
+              $code = $LASTEXITCODE
+              $out
+              "exit code: $code"
+              if ($code -ne 0 -or ($out -match '^ERROR:')) { exit 1 }
+          }
